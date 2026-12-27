@@ -28,7 +28,7 @@ func (h *Handler) CreateTopic(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err != nil {
-		topicError(w, "Create toppic", err)
+		topicError(w, "Create topic", err)
 		return
 	}
 
