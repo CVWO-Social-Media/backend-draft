@@ -51,3 +51,18 @@ type myPostResponse struct {
 	Items []myPost `json:"items"`
 	NextCursor *string `json:"nextCursor"`
 }
+
+type postImageInfo struct {
+	ID int64 `json:"id"`
+	Position int16 `json:"position"`
+	MediaType string `json:"mediaType"`
+	AltText string `json:"altText"`
+	URL string `json:"url"`
+}
+
+type myPostDetail struct {
+	myPost
+	Content string `json:"content"`
+	RejectionReason *string `json:"rejectionReason"`
+	Images []postImageInfo `json:"images"`
+}
