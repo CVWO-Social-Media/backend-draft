@@ -9,6 +9,7 @@ type postInput struct {
 	title   string
 	content string
 	images  []postImage
+
 }
 
 type postImage struct {
@@ -32,4 +33,21 @@ type inputError struct {
 type imageBuffer struct {
 	buf      bytes.Buffer
 	overflow bool
+}
+
+type myPost struct {
+	ID int64 `json:"id"`
+	TopicID int64 `json:"topicId"`
+	TopicName string `json:"topicName"`
+	Title string `json:"title"`
+	Status string `json:"status"`
+	CreatedAt time.Time `json:"createdAt"`
+	ReviewedAt *time.Time `json:"reviewedAt"`
+	PublishedAt *time.Time `json:"publishedAt"`
+	ImageCount int64 `json:"imageCount"`
+}
+
+type myPostResponse struct {
+	Items []myPost `json:"items"`
+	NextCursor *string `json:"nextCursor"`
 }
