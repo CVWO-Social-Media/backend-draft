@@ -61,8 +61,8 @@ func (h *Handler) ListMyPosts(w http.ResponseWriter, r *http.Request, authorID i
 	rows, err := h.db.Query(
 		ctx,
 		`SELECT p.id, p.topic_id, t.name, p.title, p.status, 
-			p.created_at, p.reviewed_at, p.published_at
-			(SELECT COUNT(*) FROM post_images i WHERE i.post_i = p.id)
+			p.created_at, p.reviewed_at, p.published_at,
+			(SELECT COUNT(*) FROM post_images i WHERE i.post_id = p.id)
 		FROM posts p
 		JOIN topics t ON t.id = p.topic_id
 		WHERE p.author_id = $1
