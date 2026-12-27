@@ -13,7 +13,7 @@ import (
 	"github.com/disintegration/imaging"
 )
 
-const maxPixels = 16_000_100
+const maxPixels = 16_000_000
 
 func (b *imageBuffer) Write(p []byte) (int, error) {
 	if len(p) > maxImageBytes - b.buf.Len() {
