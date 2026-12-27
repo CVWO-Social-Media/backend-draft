@@ -12,10 +12,10 @@ import (
 )
 
 const (
-	maxImages = 5
+	maxImages     = 5
 	maxImageBytes = 5 << 20
-	maxFormBytes = 26 << 20
-	maxTextBytes = 128 << 10
+	maxFormBytes  = 26 << 20
+	maxTextBytes  = 128 << 10
 )
 
 func badInput(message string) *inputError {
@@ -75,7 +75,7 @@ func (input *postInput) readForm(r *http.Request) *inputError {
 				return badInput("Expected one text value per field")
 			}
 
-			data, err := io.ReadAll(io.LimitReader(part, maxTextBytes + 1))
+			data, err := io.ReadAll(io.LimitReader(part, maxTextBytes+1))
 			if err != nil {
 				return readError(err)
 			}
@@ -86,7 +86,7 @@ func (input *postInput) readForm(r *http.Request) *inputError {
 				return badInput("Invalid UTF-8 in form")
 			}
 			fields[name] = string(data)
-		
+
 		default:
 			return badInput("Unexpected form field")
 		}
@@ -101,7 +101,7 @@ func (input *postInput) readForm(r *http.Request) *inputError {
 
 	if raw, ok := fields["altTexts"]; ok {
 		var descriptions []*string
-		if json.Unmarshal([]byte(raw), &descriptions) != nil ||	descriptions == nil || len(descriptions) != len(input.images) {
+		if json.Unmarshal([]byte(raw), &descriptions) != nil || descriptions == nil || len(descriptions) != len(input.images) {
 			return badInput("altTexts must be a JSON array with one string per image")
 		}
 
@@ -112,7 +112,7 @@ func (input *postInput) readForm(r *http.Request) *inputError {
 			input.images[i].altText = strings.TrimSpace(*value)
 		}
 	}
-	
+
 	return nil
 }
 
@@ -148,7 +148,7 @@ func (h *Handler) readPost(w http.ResponseWriter, r *http.Request) (postInput, *
 
 		input.title = fields["title"]
 		input.content = fields["content"]
-	
+
 	case "multipart/form-data":
 		if r.ContentLength > maxFormBytes {
 			return input, tooLarge("Multipart request exceeds 26 MiB")
@@ -156,8 +156,8 @@ func (h *Handler) readPost(w http.ResponseWriter, r *http.Request) (postInput, *
 
 		select {
 		case h.uploadSlot <- struct{}{}:
-			defer func() { <- h.uploadSlot }()
-		
+			defer func() { <-h.uploadSlot }()
+
 		default:
 			return input, &inputError{http.StatusServiceUnavailable, "Upload busy, please retry"}
 		}
@@ -173,7 +173,7 @@ func (h *Handler) readPost(w http.ResponseWriter, r *http.Request) (postInput, *
 
 	input.title = strings.TrimSpace(input.title)
 	input.content = strings.TrimSpace(input.content)
-	
+
 	if input.title == "" || !validText(input.title, 150) {
 		return input, badInput("Title must contain 1 to 150 characters")
 	}

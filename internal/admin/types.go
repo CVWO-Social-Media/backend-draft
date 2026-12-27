@@ -14,19 +14,19 @@ import (
 )
 
 type Topic struct {
-	ID int64 `json:"id"`
-	Name string `json:"name"`
-	Description string `json:"description"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	CreatedAt   time.Time `json:"createdAt"`
 }
 
 type topicInput struct {
-	Name *string
+	Name        *string
 	Description *string
 }
 
 type topicAdminUser struct {
-	ID int64 `json:"id"`
+	ID       int64  `json:"id"`
 	Username string `json:"username"`
 }
 
@@ -48,7 +48,7 @@ func readTopicInput(w http.ResponseWriter, r *http.Request) (topicInput, bool) {
 		return input, false
 	}
 
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8 << 10))
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<10))
 
 	if err != nil {
 		var tooLarge *http.MaxBytesError
@@ -62,7 +62,7 @@ func readTopicInput(w http.ResponseWriter, r *http.Request) (topicInput, bool) {
 		return input, false
 	}
 
-	var fields map[string]*string 
+	var fields map[string]*string
 
 	if !utf8.Valid(body) || json.Unmarshal(body, &fields) != nil || len(fields) == 0 {
 		http.Error(w, "Expected a JSON object with name or description", http.StatusBadRequest)
@@ -85,7 +85,7 @@ func readTopicInput(w http.ResponseWriter, r *http.Request) (topicInput, bool) {
 			}
 
 			input.Name = &s
-		
+
 		case "description":
 			if utf8.RuneCountInString(s) > 240 {
 				http.Error(w, "Description cannot exceed 240 characters", http.StatusBadRequest)
@@ -93,7 +93,7 @@ func readTopicInput(w http.ResponseWriter, r *http.Request) (topicInput, bool) {
 			}
 
 			input.Description = &s
-		
+
 		default:
 			http.Error(w, "Unknown topic field", http.StatusBadRequest)
 			return input, false

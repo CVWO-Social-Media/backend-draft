@@ -14,7 +14,7 @@ import (
 )
 
 func (h *Handler) savePost(parent context.Context, topicID, authorID int64, input postInput) (createdPost, error) {
-	ctx, cancel := context.WithTimeout(parent, 15 * time.Second)
+	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
 	defer cancel()
 
 	var post createdPost
@@ -37,9 +37,9 @@ func (h *Handler) savePost(parent context.Context, topicID, authorID int64, inpu
 				`INSERT INTO post_images
 					(post_id, position, media_type, image_data, alt_text)
 				VALUES ($1, $2, $3, $4, NULLIF($5::text, ''))`,
-				post.ID, int16(i + 1), img.mediaType, img.data, img.altText,
+				post.ID, int16(i+1), img.mediaType, img.data, img.altText,
 			)
-			
+
 			if err != nil {
 				return err
 			}
@@ -63,7 +63,7 @@ func (h *Handler) CreatePost(w http.ResponseWriter, r *http.Request, authorID in
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	var exists bool
 
 	err = h.db.QueryRow(

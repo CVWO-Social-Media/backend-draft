@@ -29,7 +29,7 @@ func (h *Handler) topicUsers(
 
 	err := h.db.QueryRow(
 		ctx,
-		`SELECT EXISTS (SELECT 1 FROM topics WHERE id = $1)`, 
+		`SELECT EXISTS (SELECT 1 FROM topics WHERE id = $1)`,
 		id,
 	).Scan(&exists)
 
@@ -54,7 +54,7 @@ func (h *Handler) topicUsers(
 
 	for rows.Next() {
 		var user topicAdminUser
-		
+
 		if err := rows.Scan(&user.ID, &user.Username); err != nil {
 			topicError(w, "Scan topic user", err)
 			return
@@ -73,7 +73,7 @@ func (h *Handler) topicUsers(
 
 func (h *Handler) ListTopicAdmins(w http.ResponseWriter, r *http.Request) {
 	h.topicUsers(w, r,
-	`SELECT u.id, u.username
+		`SELECT u.id, u.username
 	FROM topic_admins a
 	JOIN users u ON u.id = a.user_id
 	WHERE a.topic_id = $1
@@ -87,9 +87,9 @@ func (h *Handler) SearchTopicAdminCandidates(w http.ResponseWriter, r *http.Requ
 		http.Error(w, "Enter a username of 1 to 30 characters", http.StatusBadRequest)
 		return
 	}
-	
+
 	h.topicUsers(w, r,
-	`SELECT u.id, u.username
+		`SELECT u.id, u.username
 	FROM users u
 	WHERE strpos(lower(u.username), lower($2::text)) > 0
 		AND NOT EXISTS (
@@ -134,13 +134,13 @@ func (h *Handler) changeTopicAdmin(w http.ResponseWriter, r *http.Request, query
 
 func (h *Handler) AssignTopicAdmin(w http.ResponseWriter, r *http.Request) {
 	h.changeTopicAdmin(w, r,
-	`INSERT INTO topic_admins (topic_id, user_id)
+		`INSERT INTO topic_admins (topic_id, user_id)
 	VALUES ($1, $2)
 	ON CONFLICT (topic_id, user_id) DO NOTHING`)
 }
 
 func (h *Handler) RemoveTopicAdmin(w http.ResponseWriter, r *http.Request) {
 	h.changeTopicAdmin(w, r,
-	`DELETE FROM topic_admins
+		`DELETE FROM topic_admins
 	WHERE topic_id = $1 AND user_id = $2`)
 }

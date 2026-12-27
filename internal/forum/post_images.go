@@ -16,7 +16,7 @@ import (
 const maxPixels = 16_000_000
 
 func (b *imageBuffer) Write(p []byte) (int, error) {
-	if len(p) > maxImageBytes - b.buf.Len() {
+	if len(p) > maxImageBytes-b.buf.Len() {
 		b.overflow = true
 		return 0, io.ErrShortWrite
 	}
@@ -24,7 +24,7 @@ func (b *imageBuffer) Write(p []byte) (int, error) {
 }
 
 func readImage(part *multipart.Part) (postImage, *inputError) {
-	raw, err := io.ReadAll(io.LimitReader(part, maxImageBytes + 1))
+	raw, err := io.ReadAll(io.LimitReader(part, maxImageBytes+1))
 	if err != nil {
 		return postImage{}, readError(err)
 	}
@@ -48,10 +48,10 @@ func readImage(part *multipart.Part) (postImage, *inputError) {
 	}
 
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(raw))
-	if err != nil || "image/" + format != kind || cfg.Width <= 0 || cfg.Height <= 0 {
+	if err != nil || "image/"+format != kind || cfg.Width <= 0 || cfg.Height <= 0 {
 		return postImage{}, badInput("Invalid image header")
 	}
-	if cfg.Width > maxPixels / cfg.Height {
+	if cfg.Width > maxPixels/cfg.Height {
 		return postImage{}, tooLarge("Each image must be at most 16 megapixels")
 	}
 

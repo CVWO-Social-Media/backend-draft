@@ -51,10 +51,10 @@ func topicError(w http.ResponseWriter, operation string, err error) {
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		http.Error(w, "Topic not found", http.StatusNotFound)
-	
+
 	case errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "topics_name_lower_idx":
 		http.Error(w, "Topic name already exists", http.StatusConflict)
-	
+
 	case errors.As(err, &pgErr) && pgErr.Code == "23503":
 		http.Error(w, "Topic is still in use", http.StatusConflict)
 

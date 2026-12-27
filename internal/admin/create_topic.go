@@ -1,4 +1,3 @@
-
 package admin
 
 import (
@@ -7,7 +6,7 @@ import (
 	"strconv"
 )
 
-func (h *Handler) CreateTopic (w http.ResponseWriter, r *http.Request) {
+func (h *Handler) CreateTopic(w http.ResponseWriter, r *http.Request) {
 	input, ok := readTopicInput(w, r)
 
 	if !ok {
@@ -33,7 +32,7 @@ func (h *Handler) CreateTopic (w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Location", "/api/v1/admin/topics/" + strconv.FormatInt(topic.ID, 10))
+	w.Header().Set("Location", "/api/v1/admin/topics/"+strconv.FormatInt(topic.ID, 10))
 
 	writeJSON(w, http.StatusCreated, topic)
 }

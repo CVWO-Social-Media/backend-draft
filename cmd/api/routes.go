@@ -8,8 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"cvwo-backend/internal/auth"
 	"cvwo-backend/internal/admin"
+	"cvwo-backend/internal/auth"
 	"cvwo-backend/internal/forum"
 )
 
@@ -41,7 +41,7 @@ func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
 
 	mux.HandleFunc("GET /api/v1/admin/topics/{id}/admin-candidates", authHandler.RequireSuperAdmin(adminHandler.SearchTopicAdminCandidates))
 
-	mux.HandleFunc("PUT /api/v1/admin/topics/{id}/admins/{userID}",	authHandler.RequireSuperAdmin(adminHandler.AssignTopicAdmin))
+	mux.HandleFunc("PUT /api/v1/admin/topics/{id}/admins/{userID}", authHandler.RequireSuperAdmin(adminHandler.AssignTopicAdmin))
 
 	mux.HandleFunc("DELETE /api/v1/admin/topics/{id}/admins/{userID}", authHandler.RequireSuperAdmin(adminHandler.RemoveTopicAdmin))
 
