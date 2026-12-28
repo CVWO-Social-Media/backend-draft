@@ -18,6 +18,7 @@ func getMyPostError(w http.ResponseWriter, operation string, err error) {
 	http.Error(w, "Could not get your post", http.StatusInternalServerError)
 }
 
+
 func (h *Handler) GetMyPost(w http.ResponseWriter, r *http.Request, authorID int64) {
 	w.Header().Set("Cache-Control", "private, no-store")
 
@@ -27,7 +28,7 @@ func (h *Handler) GetMyPost(w http.ResponseWriter, r *http.Request, authorID int
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
 	var post myPostDetail
@@ -35,7 +36,14 @@ func (h *Handler) GetMyPost(w http.ResponseWriter, r *http.Request, authorID int
 	err = h.db.QueryRow(
 		ctx,
 		`SELECT p.id, p.topic_id, t.name, p.title, p.content, p.status,
-		        p.created_at, p.reviewed_at, p.published_at, p.rejection_reason
+		        p.created_at, p.reviewed_at, p.published_at, p.rejection_reason,
+		        ARRAY(
+		            SELECT r.rejection_reason
+		            FROM post_reviews r
+		            WHERE p.status = 'rejected' AND r.post_id = p.id
+		              AND r.decision = 'reject'
+		            ORDER BY r.reviewed_at, r.reviewer_id
+		        )
 		FROM posts p
 		JOIN topics t ON t.id = p.topic_id
 		WHERE p.id = $1 AND p.author_id = $2`,
@@ -43,13 +51,14 @@ func (h *Handler) GetMyPost(w http.ResponseWriter, r *http.Request, authorID int
 	).Scan(
 		&post.ID, &post.TopicID, &post.TopicName, &post.Title, &post.Content,
 		&post.Status, &post.CreatedAt, &post.ReviewedAt, &post.PublishedAt,
-		&post.RejectionReason,
+		&post.RejectionReason, &post.RejectionReasons,
 	)
 
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.Error(w, "Post not found", http.StatusNotFound)
 		return
 	}
+
 	if err != nil {
 		getMyPostError(w, "Get my post", err)
 		return

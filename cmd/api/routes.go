@@ -49,6 +49,7 @@ func routes(db *pgxpool.Pool, secureCookies bool) http.Handler {
 	mux.HandleFunc("POST /api/v1/topics/{topicID}/posts", authHandler.RequireUser(forumHandler.CreatePost))
 	mux.HandleFunc("GET /api/v1/me/posts", authHandler.RequireUser(forumHandler.ListMyPosts))
 	mux.HandleFunc("GET /api/v1/me/posts/{postID}", authHandler.RequireUser(forumHandler.GetMyPost))
+	mux.HandleFunc("POST /api/v1/moderation/posts/{postID}/decision", authHandler.RequireUser(forumHandler.DecidePost))
 
 	return mux
 }

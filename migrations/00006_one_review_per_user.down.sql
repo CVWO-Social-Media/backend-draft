@@ -1,0 +1,1 @@
+DROP INDEX post_reviews_one_per_user_idx;
