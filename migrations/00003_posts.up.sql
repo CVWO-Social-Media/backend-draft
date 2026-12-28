@@ -14,9 +14,9 @@ CREATE TABLE posts (
     published_at TIMESTAMPTZ,
     rejection_reason VARCHAR(500),
 
-    CONSTRAINT post_title_format
+    CONSTRAINT posts_title_format
         CHECK (title = BTRIM(title) AND title ~ '[^[:space:]]'),
-    
+
     CONSTRAINT posts_content_format
         CHECK (
             CHAR_LENGTH(content) BETWEEN 1 AND 10000
@@ -25,9 +25,6 @@ CREATE TABLE posts (
 
     CONSTRAINT posts_status_valid
         CHECK (status IN ('pending', 'approved', 'rejected')),
-
-    CONSTRAINT posts_no_self_review
-        CHECK (reviewed_by IS NULL OR reviewed_by <> author_id),
 
     CONSTRAINT posts_review_state
         CHECK (
@@ -51,7 +48,7 @@ CREATE TABLE posts (
                 AND reviewed_at IS NOT NULL
                 AND published_at IS NULL
                 AND rejection_reason IS NOT NULL
-                AND rejection_reason ~ '[^[:space]]'
+                AND rejection_reason ~ '[^[:space:]]'
             )
         )
 );

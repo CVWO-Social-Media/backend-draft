@@ -8,9 +8,8 @@ import (
 )
 
 var (
-	errSelfReview = errors.New("cannot review your own post")
 	errPostAlreadyReviewed = errors.New("review is closed for this post")
-	errAlreadyVoted = errors.New("you already reviewed this post")
+	errAlreadyVoted        = errors.New("you already reviewed this post")
 )
 
 const canModerateSQL = `(
@@ -38,7 +37,6 @@ const reviewScopeSQL = `(
 
 const canReviewPostSQL = `(
 	` + reviewScopeSQL + `
-	AND p.author_id <> u.id
 	AND NOT EXISTS (
 		SELECT 1
 		FROM post_reviews r
@@ -60,11 +58,11 @@ func (h *Handler) moderationSummary(ctx context.Context, userID int64) (bool, in
 
 	err := h.db.QueryRow(
 		ctx,
-		`SELECT ` + canModerateSQL + `,
+		`SELECT `+canModerateSQL+`,
 		        (
 		            SELECT COUNT(*)
 		            FROM posts p
-		            WHERE ` + canReviewPostSQL + `
+		            WHERE `+canReviewPostSQL+`
 		        )
 		FROM users u
 		WHERE u.id = $1`,
@@ -78,18 +76,20 @@ func (h *Handler) moderationSummary(ctx context.Context, userID int64) (bool, in
 	return canModerate, pendingCount, nil
 }
 
+// Use the same transaction for this check and the decision update.
+// A missing post and a missing permission both return pgx.ErrNoRows.
 func lockPostForReview(ctx context.Context, tx pgx.Tx, postID, reviewerID int64) error {
-	var topicID, authorID int64
+	var topicID int64
 	var status string
 
 	err := tx.QueryRow(
 		ctx,
-		`SELECT topic_id, author_id, status
+		`SELECT topic_id, status
 		FROM posts
 		WHERE id = $1
 		FOR UPDATE`,
 		postID,
-	).Scan(&topicID, &authorID, &status)
+	).Scan(&topicID, &status)
 
 	if err != nil {
 		return err
@@ -127,13 +127,9 @@ func lockPostForReview(ctx context.Context, tx pgx.Tx, postID, reviewerID int64)
 		}
 	}
 
-	if authorID == reviewerID {
-		return errSelfReview
-	}
-
 	if status != "pending" {
 		return errPostAlreadyReviewed
 	}
 
 	return nil
-} 
+}

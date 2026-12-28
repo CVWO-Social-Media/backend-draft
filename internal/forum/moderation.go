@@ -25,7 +25,7 @@ func moderationError(w http.ResponseWriter, err error) {
 func (h *Handler) GetModerationSummary(w http.ResponseWriter, r *http.Request, userID int64) {
 	w.Header().Set("Cache-Control", "private, no-store")
 
-	ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
 	canModerate, count, err := h.moderationSummary(ctx, userID)
@@ -34,10 +34,7 @@ func (h *Handler) GetModerationSummary(w http.ResponseWriter, r *http.Request, u
 		return
 	}
 
-	moderationJSON(w, map[string]any{
-		"canModerate": canModerate,
-		"pendingCount": count,
-	})
+	moderationJSON(w, map[string]any{"canModerate": canModerate, "pendingCount": count})
 }
 
 func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int64) {
@@ -48,7 +45,7 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 	var err error
 
 	if raw := r.PathValue("postID"); raw != "" {
-		postID, err := strconv.ParseInt(raw, 10, 64)
+		postID, err = strconv.ParseInt(raw, 10, 64)
 		if err != nil || postID <= 0 {
 			http.Error(w, "Invalid post ID", http.StatusBadRequest)
 			return
@@ -67,7 +64,6 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 				return
 			}
 		}
-
 		if q.Has("cursor") {
 			stamp, id, ok := strings.Cut(q.Get("cursor"), ",")
 			micros, timeErr := strconv.ParseInt(stamp, 10, 64)
@@ -76,21 +72,18 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 				http.Error(w, "Invalid cursor", http.StatusBadRequest)
 				return
 			}
-
 			created := time.UnixMicro(micros)
 			afterTime = &created
 		}
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 5 * time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
 	if postID == 0 {
 		var allowed bool
-		err = h.db.QueryRow(
-			ctx,
-			`SELECT ` + canModerateSQL + ` FROM users u WHERE u.id = $1`, 
-			userID,
+		err = h.db.QueryRow(ctx,
+			`SELECT `+canModerateSQL+` FROM users u WHERE u.id = $1`, userID,
 		).Scan(&allowed)
 		if err != nil {
 			moderationError(w, err)
@@ -105,7 +98,7 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 	rows, err := h.db.Query(
 		ctx,
 		`SELECT p.id, p.topic_id, t.name, author.username, p.title, p.content,
-		        p.status, p.created_at, ` + canReviewPostSQL + `,
+		        p.status, p.created_at, `+canReviewPostSQL+`,
 		        COALESCE((
 		            SELECT jsonb_agg(jsonb_build_object(
 		                'id', i.id, 'position', i.position,
@@ -118,7 +111,7 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 		JOIN topics t ON t.id = p.topic_id
 		JOIN users author ON author.id = p.author_id
 		JOIN users u ON u.id = $1
-		WHERE ` + reviewScopeSQL + `
+		WHERE `+reviewScopeSQL+`
 		  AND ($2::bigint = 0 OR p.id = $2)
 		  AND ($3::bigint = 0 OR p.topic_id = $3)
 		  AND ($4::timestamptz IS NULL OR (p.created_at, p.id) > ($4, $5))
@@ -143,7 +136,6 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 			moderationError(w, err)
 			return
 		}
-
 		p.CanReject = p.CanApprove
 		items = append(items, p)
 	}
@@ -161,7 +153,6 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 		return
 	}
 
-
 	var nextCursor *string
 	if len(items) > 20 {
 		items = items[:20]
@@ -170,8 +161,5 @@ func (h *Handler) ReviewPosts(w http.ResponseWriter, r *http.Request, userID int
 		nextCursor = &cursor
 	}
 
-	moderationJSON(w, map[string]any{
-		"items": items, 
-		"nextCursor": nextCursor,
-	})
+	moderationJSON(w, map[string]any{"items": items, "nextCursor": nextCursor})
 }
